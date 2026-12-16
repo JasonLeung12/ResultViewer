@@ -1,0 +1,353 @@
+cmake_minimum_required(VERSION 3.0...3.31)
+
+# Have a look at VTKConfig.cmake.in, especially regarding UseVTK.cmake
+# https://github.com/Kitware/VTK/blob/master/CMake/VTKConfig.cmake.in
+# https://github.com/Kitware/VTK/blob/master/CMake/UseVTK.cmake
+# Usage example:
+# https://github.com/LuaDist/cmake/blob/master/Modules/FindVTK.cmake
+# Bastiaan Veelo 2016.03.15
+
+set(COIN_VERSION 4.0.10)
+
+####### Expanded from @PACKAGE_INIT@ by configure_package_config_file() #######
+####### Any changes to this file will be overwritten by the next CMake run ####
+####### The input file was coin-config.cmake.in                            ########
+
+get_filename_component(PACKAGE_PREFIX_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../" ABSOLUTE)
+
+macro(set_and_check _var _file)
+  set(${_var} "${_file}")
+  if(NOT EXISTS "${_file}")
+    message(FATAL_ERROR "File or directory ${_file} referenced by variable ${_var} does not exist !")
+  endif()
+endmacro()
+
+macro(check_required_components _NAME)
+  foreach(comp ${${_NAME}_FIND_COMPONENTS})
+    if(NOT ${_NAME}_${comp}_FOUND)
+      if(${_NAME}_FIND_REQUIRED_${comp})
+        set(${_NAME}_FOUND FALSE)
+      endif()
+    endif()
+  endforeach()
+endmacro()
+
+####################################################################################
+
+# Check platform, architecture, and compiler compatibility (Issue #162).
+# Define COIN_NO_COMPATIBILITY_CHECK before find_package(Coin) to disable
+# these advisory checks.
+# BEGIN Coin compatibility checks
+function(_coin_check_binary_compatibility)
+if(NOT COIN_NO_COMPATIBILITY_CHECK)
+	# 1. Operating system / Target system
+	if(DEFINED CMAKE_SYSTEM_NAME AND NOT "Windows" STREQUAL "")
+		if(NOT CMAKE_SYSTEM_NAME STREQUAL "Windows")
+			message(WARNING "Coin was built for system 'Windows', but current project is targeting '${CMAKE_SYSTEM_NAME}'. This may cause compatibility issues.")
+		endif()
+	endif()
+
+	# 2. Architecture bitness (pointer size)
+	if(DEFINED CMAKE_SIZEOF_VOID_P AND NOT "8" STREQUAL "")
+		if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+			math(EXPR _coin_bits "8 * 8")
+			math(EXPR _curr_bits "${CMAKE_SIZEOF_VOID_P} * 8")
+			message(WARNING "Coin was built for ${_coin_bits}-bit architecture, but current project is targeting ${_curr_bits}-bit architecture. Combining them will cause link failures.")
+			unset(_coin_bits)
+			unset(_curr_bits)
+		endif()
+	endif()
+
+	# 3. Compiler and C++ ABI compatibility
+	set(_COIN_BUILT_WITH_MSVC "1")
+	set(_COIN_BUILT_COMPILER_ID "MSVC")
+	set(_COIN_BUILT_MSVC_VERSION "1944")
+	set(_COIN_BUILT_MSVC_STATIC_RUNTIME "OFF")
+
+	if(_COIN_BUILT_WITH_MSVC)
+		if(DEFINED CMAKE_CXX_COMPILER_ID AND NOT MSVC)
+			message(WARNING "Coin was built with MSVC (${_COIN_BUILT_COMPILER_ID}), but current project uses ${CMAKE_CXX_COMPILER_ID}. C++ ABI differences will likely cause link errors or runtime crashes.")
+		elseif(MSVC AND DEFINED MSVC_VERSION AND NOT _COIN_BUILT_MSVC_VERSION STREQUAL "")
+			# Check Visual Studio toolset compatibility
+			if((_COIN_BUILT_MSVC_VERSION LESS 1900 AND NOT (MSVC_VERSION LESS 1900)) OR
+			   (NOT (_COIN_BUILT_MSVC_VERSION LESS 1900) AND MSVC_VERSION LESS 1900))
+				message(WARNING "Coin was built with MSVC version ${_COIN_BUILT_MSVC_VERSION}, but current project uses MSVC version ${MSVC_VERSION}. MSVC versions prior to Visual Studio 2015 (1900) are binary incompatible with newer toolsets.")
+			elseif(_COIN_BUILT_MSVC_VERSION LESS 1900 AND MSVC_VERSION LESS 1900)
+				if(NOT MSVC_VERSION EQUAL _COIN_BUILT_MSVC_VERSION)
+					message(WARNING "Coin was built with MSVC version ${_COIN_BUILT_MSVC_VERSION}, but current project uses MSVC version ${MSVC_VERSION}. MSVC versions prior to Visual Studio 2015 (1900) do not guarantee binary compatibility with different versions.")
+				endif()
+			elseif(MSVC_VERSION LESS _COIN_BUILT_MSVC_VERSION)
+				message(WARNING "Coin was built with MSVC version ${_COIN_BUILT_MSVC_VERSION}, but current project uses older MSVC version ${MSVC_VERSION}. Microsoft C++ binary compatibility requires the consumer to use an MSVC version equal to or newer than linked libraries.")
+			endif()
+
+			# Check C runtime library linkage (static /MT vs dynamic /MD) per effective configuration
+			set(_coin_configs_to_check "")
+			if(DEFINED CMAKE_CONFIGURATION_TYPES AND NOT "${CMAKE_CONFIGURATION_TYPES}" STREQUAL "")
+				set(_coin_configs_to_check ${CMAKE_CONFIGURATION_TYPES})
+			elseif(DEFINED CMAKE_BUILD_TYPE AND NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
+				set(_coin_configs_to_check "${CMAKE_BUILD_TYPE}")
+			else()
+				# Single-config generator with no CMAKE_BUILD_TYPE specified:
+				# check base configuration without assuming Release or Debug
+				set(_coin_configs_to_check "<NONE>")
+			endif()
+
+			foreach(_coin_cfg IN LISTS _coin_configs_to_check)
+				if(_coin_cfg STREQUAL "<NONE>")
+					set(_cfg_display "")
+					set(_coin_cfg_upper "")
+				else()
+					set(_cfg_display " in configuration '${_coin_cfg}'")
+					string(TOUPPER "${_coin_cfg}" _coin_cfg_upper)
+				endif()
+				set(_cfg_runtime_type "UNKNOWN")
+
+				if(DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
+					set(_rt_val "${CMAKE_MSVC_RUNTIME_LIBRARY}")
+
+					# 1. Resolve $<CONFIG:...> case-insensitively for the effective configuration
+					string(REGEX MATCHALL "\\$<CONFIG:[^>]+>" _configs_found "${_rt_val}")
+					foreach(_m IN LISTS _configs_found)
+						string(REGEX REPLACE "^\\$<CONFIG:([^>]+)>$" "\\1" _c_name "${_m}")
+						string(TOUPPER "${_c_name}" _c_upper)
+						if(NOT "${_coin_cfg_upper}" STREQUAL "" AND "${_c_upper}" STREQUAL "${_coin_cfg_upper}")
+							string(REPLACE "${_m}" "1" _rt_val "${_rt_val}")
+						else()
+							string(REPLACE "${_m}" "0" _rt_val "${_rt_val}")
+						endif()
+						unset(_c_upper)
+						unset(_c_name)
+					endforeach()
+					unset(_configs_found)
+
+					# 2. Evaluate boolean operators
+					set(_b_pass 0)
+					while(_b_pass LESS 5)
+						math(EXPR _b_pass "${_b_pass} + 1")
+						set(_b_prev "${_rt_val}")
+						string(REPLACE "$<NOT:1>" "0" _rt_val "${_rt_val}")
+						string(REPLACE "$<NOT:0>" "1" _rt_val "${_rt_val}")
+						string(REGEX REPLACE "\\$<OR:[01, 	]*1[01, 	]*>" "1" _rt_val "${_rt_val}")
+						string(REGEX REPLACE "\\$<OR:[0, 	]+>" "0" _rt_val "${_rt_val}")
+						string(REGEX REPLACE "\\$<AND:[01, 	]*0[01, 	]*>" "0" _rt_val "${_rt_val}")
+						string(REGEX REPLACE "\\$<AND:[1, 	]+>" "1" _rt_val "${_rt_val}")
+						if("${_rt_val}" STREQUAL "${_b_prev}")
+							break()
+						endif()
+					endwhile()
+					unset(_b_pass)
+					unset(_b_prev)
+
+					# 3. Guarded loop to evaluate generator expressions with progress detection
+					set(_rt_pass 0)
+					while(_rt_pass LESS 10)
+						math(EXPR _rt_pass "${_rt_pass} + 1")
+						set(_prev_rt_val "${_rt_val}")
+
+						# Resolve expressions where arguments have no nested generator expressions
+						string(REGEX REPLACE "\\$<IF:1,[ 	]*([^$<,>]+)[ 	]*,[ 	]*([^$<,>]+)[ 	]*>" "\\1" _rt_val "${_rt_val}")
+						string(REGEX REPLACE "\\$<IF:0,[ 	]*([^$<,>]+)[ 	]*,[ 	]*([^$<,>]+)[ 	]*>" "\\2" _rt_val "${_rt_val}")
+
+						# Resolve conditional expressions
+						string(REGEX REPLACE "\\$<0:[^>]*>" "" _rt_val "${_rt_val}")
+						string(REGEX REPLACE "\\$<1:([^>]*)>" "\\1" _rt_val "${_rt_val}")
+
+						# Break immediately if no progress was made
+						if("${_rt_val}" STREQUAL "${_prev_rt_val}")
+							break()
+						endif()
+					endwhile()
+					unset(_rt_pass)
+					unset(_prev_rt_val)
+
+					string(STRIP "${_rt_val}" _rt_val)
+
+					# Classify ONLY complete literal values; any residual or partial string remains UNKNOWN
+					if(_rt_val STREQUAL "MultiThreaded" OR _rt_val STREQUAL "MultiThreadedDebug")
+						set(_cfg_runtime_type "STATIC")
+					elseif(_rt_val STREQUAL "MultiThreadedDLL" OR _rt_val STREQUAL "MultiThreadedDebugDLL")
+						set(_cfg_runtime_type "DYNAMIC")
+					else()
+						set(_cfg_runtime_type "UNKNOWN")
+					endif()
+					unset(_rt_val)
+				else()
+					if(NOT "${_coin_cfg_upper}" STREQUAL "")
+						set(_flags "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_coin_cfg_upper}}")
+					else()
+						set(_flags "${CMAKE_CXX_FLAGS}")
+					endif()
+
+					if(_flags MATCHES "[-/]MT")
+						string(REGEX MATCHALL "[-/]M[TD][d]?" _all_m_matches "${_flags}")
+						if(_all_m_matches)
+							list(REVERSE _all_m_matches)
+							list(GET _all_m_matches 0 _last_m)
+							if(_last_m MATCHES "[-/]MT")
+								set(_cfg_runtime_type "STATIC")
+							else()
+								set(_cfg_runtime_type "DYNAMIC")
+							endif()
+							unset(_last_m)
+							unset(_all_m_matches)
+						else()
+							set(_cfg_runtime_type "STATIC")
+						endif()
+					elseif(_flags MATCHES "[-/]MD")
+						set(_cfg_runtime_type "DYNAMIC")
+					else()
+						set(_cfg_runtime_type "DYNAMIC")
+					endif()
+					unset(_flags)
+				endif()
+
+				if(_cfg_runtime_type STREQUAL "STATIC" AND NOT _COIN_BUILT_MSVC_STATIC_RUNTIME)
+					message(WARNING "Coin was built with MSVC dynamic runtime (/MD), but current project is configured for static runtime (/MT)${_cfg_display}. Mixing static and dynamic MSVC runtimes will cause link errors (LNK2038).")
+				elseif(_cfg_runtime_type STREQUAL "DYNAMIC" AND _COIN_BUILT_MSVC_STATIC_RUNTIME)
+					message(WARNING "Coin was built with MSVC static runtime (/MT), but current project is configured for dynamic runtime (/MD)${_cfg_display}. Mixing static and dynamic MSVC runtimes will cause link errors (LNK2038).")
+				endif()
+				unset(_cfg_runtime_type)
+				unset(_cfg_display)
+				unset(_coin_cfg_upper)
+			endforeach()
+			unset(_coin_configs_to_check)
+		endif()
+	else()
+		# Coin was not built with MSVC
+		if(MSVC)
+			message(WARNING "Coin was built with ${_COIN_BUILT_COMPILER_ID} (non-MSVC), but current project is using MSVC. C++ ABI differences will likely cause link errors or runtime crashes.")
+		elseif(DEFINED CMAKE_CXX_COMPILER_ID AND NOT _COIN_BUILT_COMPILER_ID STREQUAL "")
+			if(NOT CMAKE_CXX_COMPILER_ID STREQUAL _COIN_BUILT_COMPILER_ID)
+				# GNU and Clang on Unix/Linux generally share the standard C++ library (libstdc++), but others might differ
+				if(NOT (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU" AND _COIN_BUILT_COMPILER_ID MATCHES "Clang|GNU"))
+					message(WARNING "Coin was built with compiler '${_COIN_BUILT_COMPILER_ID}', but current project is using '${CMAKE_CXX_COMPILER_ID}'. This may lead to C++ ABI compatibility problems.")
+				endif()
+			endif()
+		endif()
+	endif()
+
+	unset(_COIN_BUILT_WITH_MSVC)
+	unset(_COIN_BUILT_COMPILER_ID)
+	unset(_COIN_BUILT_MSVC_VERSION)
+	unset(_COIN_BUILT_MSVC_STATIC_RUNTIME)
+endif()
+endfunction()
+_coin_check_binary_compatibility()
+# END Coin compatibility checks
+set(COIN_BUILD_MAC_FRAMEWORK OFF)
+if(NOT COIN_BUILD_MAC_FRAMEWORK)
+
+set_and_check(COINDIR "${PACKAGE_PREFIX_DIR}")
+set_and_check(Coin_INCLUDE_DIR "${PACKAGE_PREFIX_DIR}/include")
+set_and_check(Coin_LIB_DIR "${PACKAGE_PREFIX_DIR}/lib")
+
+# optional directory from documentation component
+if (EXISTS "${PACKAGE_PREFIX_DIR}/share/doc/Coin/")
+  set(Coin_DOC_DIR     "${PACKAGE_PREFIX_DIR}/share/doc/Coin")
+endif()
+
+set(COIN_NAME Coin)
+
+set(COIN_BUILD_SHARED_LIBS ON)
+if(WIN32)
+	if (COIN_BUILD_SHARED_LIBS)
+		SET(Coin_DEFINES -DCOIN_DLL)
+	else()
+		SET(Coin_DEFINES -DCOIN_NOT_DLL)
+	endif()
+endif()
+
+set(Coin_CONFIGURATION_TYPES Debug;Release;MinSizeRel;RelWithDebInfo)
+set(Coin_BUILD_TYPE Release)
+foreach(configuration IN LISTS Coin_CONFIGURATION_TYPES)
+	if(configuration STREQUAL "Debug")
+		set(Coin_LIBRARY_DEBUG ${COIN_NAME}4d)
+	else()
+		set(Coin_LIBRARY_RELEASE ${COIN_NAME}4)
+	endif()
+endforeach()
+
+if(NOT Coin_CONFIGURATION_TYPES)
+	if(Coin_BUILD_TYPE STREQUAL "Debug")
+		set(Coin_LIBRARY_RELEASE ${COIN_NAME}4d)
+	else()
+		set(Coin_LIBRARY_RELEASE ${COIN_NAME}4)
+	endif()
+endif()
+
+if(Coin_LIBRARY_RELEASE AND NOT Coin_LIBRARY_DEBUG)
+	set(Coin_LIBRARY_DEBUG   ${Coin_LIBRARY_RELEASE})
+	set(Coin_LIBRARY         ${Coin_LIBRARY_RELEASE})
+	set(Coin_LIBRARIES       ${Coin_LIBRARY_RELEASE})
+endif()
+
+if(Coin_LIBRARY_DEBUG AND NOT Coin_LIBRARY_RELEASE)
+	set(Coin_LIBRARY_RELEASE ${Coin_LIBRARY_DEBUG})
+	set(Coin_LIBRARY         ${Coin_LIBRARY_DEBUG})
+	set(Coin_LIBRARIES       ${Coin_LIBRARY_DEBUG})
+endif()
+
+if(Coin_LIBRARY_DEBUG AND Coin_LIBRARY_RELEASE)
+	if(CMAKE_CONFIGURATION_TYPES OR CMAKE_BUILD_TYPE)
+		# If the generator supports configuration types then set
+		# optimized and debug libraries, or if the CMAKE_BUILD_TYPE has a value
+		SET(Coin_LIBRARY optimized ${Coin_LIBRARY_RELEASE} debug ${Coin_LIBRARY_DEBUG})
+	else()
+		# If there are no configuration types and CMAKE_BUILD_TYPE has no value
+		# then just use the release libraries
+		SET(Coin_LIBRARY ${Coin_LIBRARY_RELEASE})
+	endif()
+	set(Coin_LIBRARIES optimized ${Coin_LIBRARY_RELEASE} debug ${Coin_LIBRARY_DEBUG})
+endif()
+
+set(Coin_LIBRARY ${Coin_LIBRARY} CACHE FILEPATH "The Coin library")
+mark_as_advanced(Coin_LIBRARY_RELEASE Coin_LIBRARY_DEBUG)
+
+endif()
+include(CMakeFindDependencyMacro)
+
+if(NOT COIN_BUILD_SHARED_LIBS)
+	set(_OPENGL_FOUND TRUE)
+	if(_OPENGL_FOUND)
+		find_dependency(OpenGL)
+	endif()
+	set(_Threads_FOUND TRUE)
+	if(_Threads_FOUND)
+		find_dependency(Threads)
+	endif()
+	set(_EXPAT_FOUND )
+	if(_EXPAT_FOUND)
+		find_dependency(EXPAT)
+	endif()
+	set(_superglu_FOUND )
+	if(_superglu_FOUND)
+		find_dependency(superglu)
+	endif()
+	set(_ZLIB_FOUND )
+	if(_ZLIB_FOUND)
+		find_dependency(ZLIB)
+	endif()
+	set(_BZip2_FOUND )
+	if(_BZip2_FOUND)
+		find_dependency(BZip2)
+	endif()
+	set(_Freetype_FOUND )
+	if(_Freetype_FOUND)
+		find_dependency(Freetype)
+	endif()
+endif()
+
+set(_simage_FOUND )
+if(_simage_FOUND)
+	find_dependency(simage)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/coin-export.cmake")
+
+# export "coin-config --have-feature" equivalent info
+set(Coin_HAVE_3DS_IMPORT_CAPABILITIES 1)
+set(Coin_HAVE_VRML97 1)
+set(Coin_HAVE_SOUND 1)
+set(Coin_HAVE_SUPERGLU 0)
+set(Coin_HAVE_THREADS 1)
+set(Coin_HAVE_SAFETHREAD 1)

@@ -1,0 +1,1 @@
+#include "ColorBarWidget.h"

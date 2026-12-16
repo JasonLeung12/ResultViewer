@@ -1,0 +1,7 @@
+﻿   Qt/MSBuild: 3.5.0.0
+  Reading Qt configuration (C:/Qt/5.15.2/msvc2019_64/bin/qmake)
+   Qt: 5.15.2
+  MainWindow.cpp
+MainWindow.obj : error LNK2019: 无法解析的外部符号 "__declspec(dllimport) int __cdecl addSum(int,int)" (__imp_?addSum@@YAHHH@Z)，函数 "public: __cdecl MainWindow::MainWindow(class QWidget *)" (??0MainWindow@@QEAA@PEAVQWidget@@@Z) 中引用了该符号
+moc_Coin3DViewer.obj : error LNK2019: 无法解析的外部符号 "private: void __cdecl Coin3DViewer::onRenderTimeOut(void)" (?onRenderTimeOut@Coin3DViewer@@AEAAXXZ)，函数 "private: static void __cdecl Coin3DViewer::qt_static_metacall(class QObject *,enum QMetaObject::Call,int,void * *)" (?qt_static_metacall@Coin3DViewer@@CAXPEAVQObject@@W4Call@QMetaObject@@HPEAPEAX@Z) 中引用了该符号
+D:\Owner\ResultCAE\ResultViewer\x64\Debug\ResultViewerGui.exe : fatal error LNK1120: 2 个无法解析的外部命令
