@@ -1,53 +1,102 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="源文件">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="头文件">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-    </Filter>
     <Filter Include="资源文件">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="NewFilter1">
-      <UniqueIdentifier>{fd4a34ab-5cbf-4d68-a94a-0f2e68dd3098}</UniqueIdentifier>
+    <Filter Include="Render">
+      <UniqueIdentifier>{d634c69e-868e-4020-9fbb-2db04e4621c6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Viewer">
+      <UniqueIdentifier>{9272ca62-4779-40d2-9428-095c7ad62fd2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source">
+      <UniqueIdentifier>{137c0b36-5a32-4640-96a5-39e5d5292936}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
     <ClCompile Include="MainWindow.cpp">
-      <Filter>源文件</Filter>
+      <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="ResultControlPanel.cpp">
-      <Filter>源文件</Filter>
+    <ClCompile Include="main.cpp">
+      <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="Coin3DViewer.cpp">
-      <Filter>源文件</Filter>
+    <ClCompile Include="LegendWidget.cpp">
+      <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="ColorBarWidget.cpp">
-      <Filter>源文件</Filter>
+    <ClCompile Include="ResultTreeWidget.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="XYPlotWidget.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="CoinSceneManager.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="SampleProjectGenerator.cpp">
+      <Filter>Viewer</Filter>
+    </ClCompile>
+    <ClCompile Include="HsResultParser.cpp">
+      <Filter>Viewer</Filter>
+    </ClCompile>
+    <ClCompile Include="HsProjectLoader.cpp">
+      <Filter>Viewer</Filter>
+    </ClCompile>
+    <ClCompile Include="HsMeshParser.cpp">
+      <Filter>Viewer</Filter>
+    </ClCompile>
+    <ClCompile Include="LayerTreeWidget.cpp">
+      <Filter>Source</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ResultControlPanel.h">
-      <Filter>头文件</Filter>
+    <ClInclude Include="Observer.h">
+      <Filter>Source</Filter>
     </ClInclude>
-    <ClInclude Include="ColorBarWidget.h">
-      <Filter>头文件</Filter>
+    <ClInclude Include="MessageType.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="LegendWidget.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="XYPlotWidget.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="CoinSceneManager.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="ColorMap.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="SampleProjectGenerator.h">
+      <Filter>Viewer</Filter>
+    </ClInclude>
+    <ClInclude Include="HsResultParser.h">
+      <Filter>Viewer</Filter>
+    </ClInclude>
+    <ClInclude Include="HsProjectLoader.h">
+      <Filter>Viewer</Filter>
+    </ClInclude>
+    <ClInclude Include="HsMeshParser.h">
+      <Filter>Viewer</Filter>
+    </ClInclude>
+    <ClInclude Include="HsDataTypes.h">
+      <Filter>Viewer</Filter>
+    </ClInclude>
+    <ClInclude Include="BinaryReader.h">
+      <Filter>Viewer</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="MainWindow.h">
-      <Filter>头文件</Filter>
+      <Filter>Source</Filter>
     </QtMoc>
-    <QtMoc Include="Coin3DViewer.h">
-      <Filter>头文件</Filter>
+    <QtMoc Include="ResultTreeWidget.h">
+      <Filter>Source</Filter>
+    </QtMoc>
+    <QtMoc Include="LayerTreeWidget.h">
+      <Filter>Source</Filter>
     </QtMoc>
   </ItemGroup>
 </Project>

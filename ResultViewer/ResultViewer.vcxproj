@@ -135,7 +135,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Coin4.lib;Coin4d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Coin4.lib;Coin4d.lib;Quarter1.lib;Quarter1d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -152,21 +152,38 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Coin4.lib;Coin4d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Coin4.lib;Coin4d.lib;Quarter1.lib;Quarter1d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="ColorBarWidget.cpp" />
+    <ClCompile Include="CoinSceneManager.cpp" />
+    <ClCompile Include="HsMeshParser.cpp" />
+    <ClCompile Include="HsProjectLoader.cpp" />
+    <ClCompile Include="HsResultParser.cpp" />
+    <ClCompile Include="LayerTreeWidget.cpp" />
+    <ClCompile Include="LegendWidget.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainWindow.cpp" />
-    <ClCompile Include="Coin3DViewer.cpp" />
-    <ClCompile Include="ResultControlPanel.cpp" />
+    <ClCompile Include="ResultTreeWidget.cpp" />
+    <ClCompile Include="SampleProjectGenerator.cpp" />
+    <ClCompile Include="XYPlotWidget.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ColorBarWidget.h" />
+    <ClInclude Include="BinaryReader.h" />
+    <ClInclude Include="CoinSceneManager.h" />
+    <ClInclude Include="ColorMap.h" />
+    <ClInclude Include="HsDataTypes.h" />
+    <ClInclude Include="HsMeshParser.h" />
+    <ClInclude Include="HsProjectLoader.h" />
+    <ClInclude Include="HsResultParser.h" />
+    <QtMoc Include="ResultTreeWidget.h" />
+    <QtMoc Include="LayerTreeWidget.h" />
+    <ClInclude Include="SampleProjectGenerator.h" />
+    <ClInclude Include="XYPlotWidget.h" />
     <QtMoc Include="MainWindow.h" />
-    <QtMoc Include="Coin3DViewer.h" />
-    <ClInclude Include="ResultControlPanel.h" />
+    <ClInclude Include="LegendWidget.h" />
+    <ClInclude Include="MessageType.h" />
+    <ClInclude Include="Observer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Import Project="$(QtMsBuild)\qt.targets" Condition="Exists('$(QtMsBuild)\qt.targets')" />

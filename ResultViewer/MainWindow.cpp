@@ -1,36 +1,111 @@
 #include "MainWindow.h"
-#include "Coin3DViewer.h"
-#include "ResultControlPanel.h"
+#include "CoinSceneManager.h"
+#include "ResultTreeWidget.h"
+#include "LayerTreeWidget.h"
 #include <QVBoxLayout>
 #include <QStatusBar>
 #include <QFileDialog>
 #include <QAction>
 #include <QMenuBar>
+#include <QMessageBox>
+#include <QLabel>
+#include <QHBoxLayout>
+#include <Quarter/QuarterWidget.h>
+#include <QSlider>
+#include <QSplitter>
+#include <QStackedWidget>
+#include <QUrl>
+#include <QTextEdit>
+#include <QTreeWidget>
+#include <QToolBar>
+#include <QResizeEvent>
+#include <QPushButton>
+#include <QDoubleSpinBox>
+#include <QDockWidget>
+#include <algorithm>
+#include <cmath>
 #include "include/ResultAlgo/test.h"
+
+namespace {
+	void computeMinMax(const std::vector<double>& vals, double outMin, double& outMax) {
+		bool found = false;
+		outMin = 0.0;
+		outMax = 1.0;
+		for (auto val : vals)
+		{
+			if (!std::isfinite(val))
+				return;
+			if (!found)
+			{
+				outMin = outMax = v;
+				found = true;
+			}
+			else
+			{
+				outMin = std::min(outMin, val);
+				outMax = std::max(outMax, val);
+			}
+		}
+		if (found && std::abs(outMax - outMin) < 1e-12)
+		{
+			outMax = outMin + 1.0;
+		}
+	}
+	QIcon makeTaskBadgeIcon(int32_t meshType)
+	{
+		QPixmap pm(16, 16);
+		pm.fill(Qt::transparent);
+		QPainter p(&pm);
+		p.setRenderHint(QPainter::Antialiasing);
+		p.setBrush(Qt::white);
+		p.setPen(QColor(130, 140, 155));
+		p.drawRoundedRect(2, 1, 12, 14, 2, 2);
+
+		QColor dotColor = (meshType == 3) ? QColor(232, 72, 145)
+			: (meshType == 1) ? QColor(45, 175, 95)
+			: QColor(55, 145, 235);
+		p.setPen(Qt::NoPen);
+		p.setBrush(dotColor);
+		p.drawEllipse(5, 5, 4, 4);
+		p.drawEllipse(8, 8, 4, 4);
+		return QIcon(pm);
+	}
+
+	class OverlayHostWidget :public QWidget {
+	public:
+		OverlayHostWidget(QWidget* child3D, LegendWidget* legend, QWidget* parent = nullptr)
+			: QWidget(parent), m_child(child3D), m_legend(legend)
+		{
+			auto* lay = new QVBoxLayout(this);
+			lay->setContentsMargins(0, 0, 0, 0);
+			lay->addWidget(child3D);
+			m_legend->setParent(this);
+			m_legend->hide();
+		}
+
+	protected:
+		void resizeEvent(QResizeEvent* ev) override {
+			QWidget::resizeEvent(ev);
+			if (m_legend)
+			{
+				m_legend->move(width() - m_legend->width() - 14, 14);
+			}
+		}
+
+	private:
+		QWidget* m_child;
+		LegendWidget* m_legend;
+	};
+}
+
 
 
 MainWindow::MainWindow(QWidget* parent)
 	: QMainWindow(parent)
 {
+	setupUi();
 	setWindowTitle("Result Viewer");
-	resize(800, 600);
-
-	QWidget* centralWidget = new QWidget(this);
-	QVBoxLayout* layout = new QVBoxLayout(centralWidget);
-	
-	resultTreeWidget = new ResultControlPanel();
-	coin3DViewer = new Coin3DViewer();
-
-	layout->addWidget(resultTreeWidget);
-	layout->addWidget(coin3DViewer);
-
-	setCentralWidget(centralWidget);
-
-	createMenu();
-	createToolBars();
-	int sum = addSum(3, 5);
-
-	statusBar()->showMessage("Ready");
+	resize(1360, 860);
 }
 
 MainWindow::~MainWindow()
@@ -38,40 +113,118 @@ MainWindow::~MainWindow()
 
 }
 
-void MainWindow::createMenu()
-{
-	QMenu* toolMenu = menuBar()->addMenu(tr("&Tools"));
-	QAction* openAction = new QAction(tr("&打开工程"), this);
-	connect(openAction, &QAction::triggered, this, &MainWindow::openResultFile);
-}
-
-void MainWindow::createActions()
+void MainWindow::onOpenHsprojFile()
 {
 
 }
 
-void MainWindow::createToolBars()
-{
-	QToolBar* toolBar = addToolBar(tr("Tools"));
-	QAction* openAction = new QAction(tr("&打开工程"), this);
-	connect(openAction, &QAction::triggered, this, &MainWindow::openResultFile);
-}
-
-void MainWindow::createStatusBar()
+void MainWindow::onGenerateDemoProject()
 {
 
 }
 
-void MainWindow::openResultFile()
-{
-	QString fileName = QFileDialog::getOpenFileName(this, tr("打开工程"), "", tr("工程文件 (*.hsproj);;All Files (*)"));
-	if(!fileName.isEmpty())
-	{
-		
-	}
+void MainWindow::onTaskTreeItemClicked(QTreeWidgetItem* item, int column){
+
 }
 
-void MainWindow::about()
+void MainWindow::onActiveResultChanged(ResultType type){
+
+}
+
+void MainWindow::onOverlayToggled(ResultType type, bool checked){
+
+}
+
+void MainWindow::onSolverLogToggled(bool checked)
 {
+
+}
+
+void MainWindow::onLayerVisibilityChanged(const LayerVisibilityState& state)
+{
+
+}
+
+void MainWindow::onStepSliderChanged(int step){
+
+}
+
+void MainWindow::onPlayToggled(bool playing){
+
+}
+
+void MainWindow::onPlayTick(){
+
+}
+
+void MainWindow::onWarpScaleChanged(bool scale){
+
+}
+
+void MainWindow::onNodeProbed(int nodeIndex, int faceIndex, double x, double y, double z){
+
+}
+
+void MainWindow::setupUi(){
+	auto* fileMenu = menuBar()->addMenu(QStringLiteral("文件(&F)"));
+	auto* actOpenProj = fileMenu->addAction(QStringLiteral("打开工程(.hsproj)..."), this, &MainWindow::onOpenHsprojFile);
+	fileMenu->addSeparator();
+
+	auto* tb = addToolBar(QStringLiteral("主工具栏"));
+	tb->addAction(actOpenProj);
+	tb->addSeparator();
+	tb->addAction(QStringLiteral("等轴测"), this, [this]() {m_scene->setStandardView("iso"); });
+	tb->addAction(QStringLiteral("前视图"), this, [this]() {m_scene->setStandardView("front"); });
+	tb->addAction(QStringLiteral("俯视图"), this, [this]() {m_scene->setStandardView("top"); });
+	tb->addAction(QStringLiteral("左视图"), this, [this]() {m_scene->setStandardView("left"); });
+	tb->addAction(QStringLiteral("居中适配"), this, [this]() {m_scene->fitAll(); });
+	tb->addSeparator();
+
+	auto actProb = tb->addAction(QStringLiteral("结果探针"), this);
+	actProb->setCheckable(true);
+	connect(actProb, &QAction::toggled, this, [this](bool on) {
+		m_scene->setProbEnabled(on);
+		m_probeLabel->setText(on ? QStringLiteral("探针模式已开启：左键点击制品表面查询节点结果")
+			: QStringLiteral("左键旋转/中键旋转/滚轮缩放"));
+		});
+
+	auto* leftDock = new QDockWidget(QStringLiteral("工程与后处理"), this);
+	leftDock->setMinimumWidth(310);
+	auto* leftSplitter = new QSplitter(Qt::Vertical, leftDock);
+
+	m_projectTree = new QTreeWidget(leftSplitter);
+	m_projectTree->setHeaderHidden(true);
+	m_projectTree->setAnimated(true);
+	connect(m_projectTree, &QTreeWidget::itemDoubleClicked, this, &MainWindow::onTaskTreeItemDoubleClicked);
+
+	m_resultTree = new ResultTreeWidget(leftSplitter);
+	m_resultTree->setHeaderHidden(true);
+	m_resultTree->setAnimated(true);
+	connect(m_resultTree, &ResultTreeWidget::activeScalarResultChanged, this, &MainWindow::onActiveResultChanged);
+	connect(m_resultTree, &ResultTreeWidget::overlayLayerToggled, this, &MainWindow::onOverlayToggled);
+	connect(m_resultTree, &ResultTreeWidget::solverLogToggled, this, &MainWindow::onSolverLogToggled);
+
+	m_layerTree = new LayerTreeWidget(leftSplitter);
+	connect(m_layerTree, &LayerTreeWidget::solverLogToggled, this, &MainWindow::onLayerVisibilityChanged);
+
+}
+
+void MainWindow::onOpenProject(){
+
+}
+
+void MainWindow::populateProjectTree(){
+
+}
+
+void MainWindow::activateTask(int taskIndex){
+
+}
+
+void MainWindow::renderCurrentResult(){
+
+}
+
+void MainWindow::updateAnumationBar(){
 
 }
