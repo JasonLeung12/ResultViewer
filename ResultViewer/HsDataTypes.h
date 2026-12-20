@@ -13,7 +13,42 @@ namespace ResultViewer {
 		double z = 0.0;
 	};
 
+	struct PartMesh
+	{
+
+	};
+
+	struct RunnerMesh
+	{
+
+	};
+
+	struct CoolingPipeMesh
+	{
+
+	};
+
+	struct MoldSurfaceMesh
+	{
+
+	};
+
+	struct GateInfo
+	{
+
+	};
+
 	struct LayerNode
+	{
+
+	};
+
+	struct MeltDefectsResult
+	{
+
+	};
+
+	struct OrientationResult
 	{
 
 	};

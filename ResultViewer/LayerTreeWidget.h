@@ -2,9 +2,10 @@
 #include <QWidget>
 #include "HsDataTypes.h"
 
+class QTreeWidget;
+class QTreeWidgetItem;
+
 namespace ResultViewer {
-	class QTreeWidget;
-	class QTreeWidgetItem;
 
 	struct LayerVisibilityState {
 		bool showPart = true;

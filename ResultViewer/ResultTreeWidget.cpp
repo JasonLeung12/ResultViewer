@@ -30,11 +30,11 @@ namespace ResultViewer {
 	{
 		QTreeWidgetItem* item = new QTreeWidgetItem(this);
 		item->setText(0, text);
-		item->setData(0, Qt::UserRole + 1, KinbdInfo);
+		item->setData(0, Qt::UserRole + 1, KindInfo);
 		item->setIcon(0, style()->standardIcon(ok ? QStyle::SP_DialogApplyButton : QStyle::SP_FileIcon));
 	}
 
-	void ResultTreeWidget::addResultIfAvaliable(QTreeWidgetItem* parent, const QString& text, ResultType type,
+	void ResultTreeWidget::addResultIfAvailiable(QTreeWidgetItem* parent, const QString& text, ResultType type,
 		bool available, bool isOverlay)
 	{
 		if (!available) return;

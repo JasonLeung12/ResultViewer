@@ -62,7 +62,9 @@
   <PropertyGroup Label="QtSettings" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <QtModules>core;opengl;gui;widgets</QtModules>
   </PropertyGroup>
-  <PropertyGroup Label="QtSettings" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+  <PropertyGroup Label="QtSettings" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <QtModules>core;opengl;gui;widgets</QtModules>
+  </PropertyGroup>
   <Target Name="QtMsBuildNotFound" BeforeTargets="CustomBuild;ClCompile" Condition="!Exists('$(QtMsBuild)\qt.targets') OR !Exists('$(QtMsBuild)\Qt.props')">
     <Message Importance="High" Text="QtMsBuild: could not locate qt.targets, qt.props; project may not build correctly." />
   </Target>
@@ -127,7 +129,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>QUARTER_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalIncludeDirectories>$(SolutionDir)..\base;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -135,7 +137,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Coin4.lib;Coin4d.lib;Quarter1.lib;Quarter1d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Coin4d.lib;Quarter1d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -144,7 +146,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalIncludeDirectories>$(SolutionDir)..\base;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -152,7 +154,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Coin4.lib;Coin4d.lib;Quarter1.lib;Quarter1d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Coin4.lib;Quarter1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -170,7 +172,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BinaryReader.h" />
-    <ClInclude Include="CoinSceneManager.h" />
+    <QtMoc Include="CoinSceneManager.h" />
     <ClInclude Include="ColorMap.h" />
     <ClInclude Include="HsDataTypes.h" />
     <ClInclude Include="HsMeshParser.h" />
@@ -181,7 +183,7 @@
     <ClInclude Include="SampleProjectGenerator.h" />
     <ClInclude Include="XYPlotWidget.h" />
     <QtMoc Include="MainWindow.h" />
-    <ClInclude Include="LegendWidget.h" />
+    <QtMoc Include="LegendWidget.h" />
     <ClInclude Include="MessageType.h" />
     <ClInclude Include="Observer.h" />
   </ItemGroup>

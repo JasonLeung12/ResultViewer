@@ -12,7 +12,7 @@ int main(int argc, char** argv)
     SIM::Coin3D::Quarter::Quarter::init();
     int ret = 0;
     {
-        MainWindow w;
+        ResultViewer::MainWindow w;
         w.show();
         ret = a.exec();
     }

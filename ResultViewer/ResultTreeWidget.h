@@ -22,18 +22,18 @@ namespace ResultViewer {
 
 	private:
 		bool m_updating = false;
-		QTreeWidget* m_activeScalarItem = nullptr;
+		QTreeWidgetItem* m_activeScalarItem = nullptr;
 		QMap<ResultType, QTreeWidgetItem*> m_resultItems;
 
 		enum ItemKind {
-			KinbdInfo = 0,
+			KindInfo = 0,
 			KindLogToggle,
 			KindFolder,
 			KindScalarResult,
 			KindOverlayResult
 		};
 		void addSummaryItem(const QString& text, bool ok = true);
-		void addResultIfAvaliable(QTreeWidgetItem* parent, const QString& text, ResultType type, bool available, bool isOverlay = false);
+		void addResultIfAvailiable(QTreeWidgetItem* parent, const QString& text, ResultType type, bool available, bool isOverlay = false);
 	};
 }
 
