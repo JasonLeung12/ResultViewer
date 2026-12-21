@@ -25,7 +25,7 @@ namespace ResultViewer {
 
 		void updateForTask(const TaskInfo& task);
 		void clearLayers();
-		LayerVisibilityState currentVisibility() const;
+		//LayerVisibilityState currentVisibility() const;
 
 	signals:
 		void visibilityChanged(const ResultViewer::LayerVisibilityState& state);

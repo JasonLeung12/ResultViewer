@@ -43,7 +43,6 @@ namespace ResultViewer {
 
 	private slots:
 		void onOpenHsprojFile();
-		void onGenerateDemoProject();
 		void onTaskTreeItemDoubleClicked(QTreeWidgetItem* item, int column);
 		void onActiveResultChanged(ResultType type);
 		void onOverlayToggled(ResultType type, bool checked);
@@ -76,6 +75,7 @@ namespace ResultViewer {
 		LegendWidget* m_legend = nullptr;
 		XYPlotWidget* m_xyPlot = nullptr;
 		QTextEdit* m_reportView = nullptr;
+		QDockWidget* m_rightDock = nullptr;
 		QStackedWidget* m_centerStack = nullptr;
 
 		QTreeWidget* m_projectTree = nullptr;
@@ -88,7 +88,7 @@ namespace ResultViewer {
 		QLabel* m_stepTimeLabel = nullptr;
 		QDoubleSpinBox* m_warpScaleSpin = nullptr;
 		QLabel* m_probeLabel = nullptr;
-		QLabel* m_playTimer = nullptr;
+		QTimer* m_playTimer = nullptr;
 
 		QVector<double> m_curPartValues;
 		bool m_curIsElementField = false;

@@ -57,9 +57,6 @@
     <ClInclude Include="MessageType.h">
       <Filter>Source</Filter>
     </ClInclude>
-    <ClInclude Include="XYPlotWidget.h">
-      <Filter>Source</Filter>
-    </ClInclude>
     <ClInclude Include="ColorMap.h">
       <Filter>Render</Filter>
     </ClInclude>
@@ -97,6 +94,9 @@
     </QtMoc>
     <QtMoc Include="CoinSceneManager.h">
       <Filter>Render</Filter>
+    </QtMoc>
+    <QtMoc Include="XYPlotWidget.h">
+      <Filter>Source</Filter>
     </QtMoc>
   </ItemGroup>
 </Project>

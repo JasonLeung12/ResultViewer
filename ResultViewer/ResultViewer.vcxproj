@@ -137,7 +137,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Coin4d.lib;Quarter1d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Coin4d.lib;Quarter1d.lib;ResultAlgo.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -146,7 +146,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>QUARTER_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalIncludeDirectories>$(SolutionDir)..\base;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -181,7 +181,7 @@
     <QtMoc Include="ResultTreeWidget.h" />
     <QtMoc Include="LayerTreeWidget.h" />
     <ClInclude Include="SampleProjectGenerator.h" />
-    <ClInclude Include="XYPlotWidget.h" />
+    <QtMoc Include="XYPlotWidget.h" />
     <QtMoc Include="MainWindow.h" />
     <QtMoc Include="LegendWidget.h" />
     <ClInclude Include="MessageType.h" />

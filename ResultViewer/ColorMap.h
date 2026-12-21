@@ -13,7 +13,7 @@ public:
 		}
 		double t = (maxVal > minVal + 1e-12) ? (val - minVal) / (maxVal - minVal) : 0.5;
 		//t = std::clamp(t, 0.0, 1.0);
-		t = std::min(std::max(x, 0), 1.0);
+		t = std::min(std::max(t, 0.0), 1.0);
 		if (inverted)
 			t = 1.0 - t;
 
